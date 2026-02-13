@@ -1,5 +1,10 @@
 #include "Brick.h"
 
+#include "Ball.h"
+#include "Game.h"
+
+#include <raymath.h>
+
 Brick::Brick(Vector2 location, Vector2 size, Game* game)
 	: Actor{ location, size, ColorFromHSV(GetRandomValue(0, 360), 1.f, 1.f), game }, isBroken{ false }
 {
@@ -8,7 +13,24 @@ Brick::Brick(Vector2 location, Vector2 size, Game* game)
 
 void Brick::Tick(float dt)
 {
-	
+	if (isBroken)
+	{
+		return;
+	}
+
+	Ball* ball = m_game->GetBall();
+	Rectangle brickRect = { location.x - size.x * 0.5f, location.y - size.y * 0.5f, size.x, size.y };
+	float ballRadius = Vector2Length(ball->size);
+
+	if (CheckCollisionCircleRec(ball->location, ballRadius, brickRect))
+	{
+		//we have collided with the ball
+
+		isBroken = true;
+		ball->velocity.y *= -1;
+		ball->moveSpeed += 10.f;
+		ball->size *= 0.99f;
+	}
 }
 
 void Brick::Render()
